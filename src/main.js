@@ -2,36 +2,135 @@
  * Mapo Blocks — 엔트리포인트
  */
 
-import { createGameState } from './engine/game.js';
-import { buildings } from './data/buildings.js';
-import { getNeighbors } from './data/adjacency.js';
+import { createGameState, advanceTurn } from './engine/game.js';
+import { startConstruction, demolishBuilding } from './engine/construction.js';
+import { initMap, renderMap, getBlockAtPixel, setSelectedBlock, setHoveredBlock } from './ui/map.js';
+import { showBlockInfo, onBuild, onDemolish } from './ui/panel.js';
+import { updateHUD } from './ui/hud.js';
 
+// ─── Game State ─────────────────────────────────────────────
 const gameState = createGameState();
+let selectedBlock = null;
 
-// 초기화 검증
-console.log('=== Mapo Blocks initialized ===');
-console.log(`Turn: ${gameState.turn}/${gameState.maxTurns}`);
-console.log(`Date: ${gameState.year}년 ${gameState.month}월`);
-console.log(`Balance: ${gameState.finance.balance}억`);
-console.log(`Blocks: ${gameState.blocks.length}`);
-console.log(`Dongs: ${gameState.dongs.length}`);
-console.log(`Buildings catalog: ${buildings.length} types`);
-console.log(`Population: ${gameState.totalPopulation.toLocaleString()}`);
+// ─── Canvas Setup ───────────────────────────────────────────
+const canvas = document.getElementById('map-canvas');
 
-// 블록 통계
-const emptyBlocks = gameState.blocks.filter(b => !b.building);
-const conflictBlocks = gameState.blocks.filter(b => b.zoning !== b.currentUse);
-const landmarks = gameState.blocks.filter(b => b.isLandmark);
+function init() {
+  initMap(canvas, gameState);
+  updateHUD(gameState);
+  renderMap(canvas, gameState);
+  setupEvents();
 
-console.log(`\nEmpty blocks: ${emptyBlocks.length}`);
-console.log(`Zoning conflicts: ${conflictBlocks.length}`);
-console.log(`Landmarks: ${landmarks.length}`);
-landmarks.forEach(l => console.log(`  - ${l.landmarkName} (${l.dongId})`));
+  // Enable end turn button
+  document.getElementById('btn-end-turn').disabled = false;
 
-// 인접 테스트
-const testBlock = gameState.blocks[0];
-const neighbors = getNeighbors(testBlock.id);
-console.log(`\nAdjacency test: ${testBlock.name} has ${neighbors.length} neighbors: ${neighbors.join(', ')}`);
+  console.log('Mapo Blocks ready!', `${gameState.blocks.length} blocks, ${gameState.dongs.length} dongs`);
+}
 
-// Canvas/UI는 Day 3-4에서 추가
-console.log('\n=== Ready for Day 3-4: Map rendering ===');
+// ─── Events ─────────────────────────────────────────────────
+function setupEvents() {
+  // Canvas click → select block (CSS px coordinates)
+  canvas.addEventListener('click', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const cssX = e.clientX - rect.left;
+    const cssY = e.clientY - rect.top;
+
+    const block = getBlockAtPixel(gameState.blocks, cssX, cssY);
+
+    if (block) {
+      selectedBlock = block;
+      setSelectedBlock(block.id);
+      showBlockInfo(block, gameState);
+    } else {
+      selectedBlock = null;
+      setSelectedBlock(null);
+      showBlockInfo(null, gameState);
+    }
+    renderMap(canvas, gameState);
+  });
+
+  // Canvas hover → highlight block
+  canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const cssX = e.clientX - rect.left;
+    const cssY = e.clientY - rect.top;
+
+    const block = getBlockAtPixel(gameState.blocks, cssX, cssY);
+    const newHoverId = block ? block.id : null;
+
+    setHoveredBlock(newHoverId);
+    canvas.style.cursor = block ? 'pointer' : 'default';
+    renderMap(canvas, gameState);
+  });
+
+  // Build callback
+  onBuild((blockId, buildingType) => {
+    const result = startConstruction(gameState, blockId, buildingType);
+    showMessage(result.message);
+
+    if (result.success) {
+      // Refresh UI
+      const block = gameState.blocks.find(b => b.id === blockId);
+      selectedBlock = block;
+      showBlockInfo(block, gameState);
+      updateHUD(gameState);
+      renderMap(canvas, gameState);
+    }
+  });
+
+  // Demolish callback
+  onDemolish((blockId) => {
+    const result = demolishBuilding(gameState, blockId);
+    showMessage(result.message);
+
+    if (result.success) {
+      const block = gameState.blocks.find(b => b.id === blockId);
+      selectedBlock = block;
+      showBlockInfo(block, gameState);
+      updateHUD(gameState);
+      renderMap(canvas, gameState);
+    }
+  });
+
+  // End turn button
+  document.getElementById('btn-end-turn').addEventListener('click', () => {
+    endTurn();
+  });
+
+  // Resize handler
+  window.addEventListener('resize', () => {
+    initMap(canvas, gameState);
+    renderMap(canvas, gameState);
+  });
+}
+
+// ─── Turn Management ────────────────────────────────────────
+function endTurn() {
+  advanceTurn(gameState);
+
+  // Refresh selected block info (data may have changed)
+  if (selectedBlock) {
+    const updated = gameState.blocks.find(b => b.id === selectedBlock.id);
+    selectedBlock = updated;
+    showBlockInfo(updated, gameState);
+  }
+
+  updateHUD(gameState);
+  renderMap(canvas, gameState);
+  showMessage(`${gameState.year}년 ${gameState.month}월이 되었습니다.`);
+
+  // Check game end
+  if (gameState.phase === 'ended') {
+    document.getElementById('btn-end-turn').disabled = true;
+    showMessage('임기가 종료되었습니다! 수고하셨습니다, 구청장님.');
+  }
+}
+
+// ─── Secretary Message ──────────────────────────────────────
+function showMessage(text) {
+  const msgEl = document.getElementById('secretary-message');
+  msgEl.innerHTML = `<p>${text}</p>`;
+}
+
+// ─── Start ──────────────────────────────────────────────────
+init();

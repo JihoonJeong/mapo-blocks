@@ -1,16 +1,174 @@
 /**
  * 건설 시스템 — 건설 시작, 진행, 완공, 철거
- * Day 5-6에서 구현
  */
 
+import { getBuilding } from '../data/buildings.js';
+
+/**
+ * Start construction on a block
+ * @returns {{ success: boolean, message: string, conflict: boolean }}
+ */
 export function startConstruction(gameState, blockId, buildingType) {
-  // TODO
+  const block = gameState.blocks.find(b => b.id === blockId);
+  if (!block) return { success: false, message: '블록을 찾을 수 없습니다.' };
+
+  const bType = getBuilding(buildingType);
+  if (!bType) return { success: false, message: '건물 타입을 찾을 수 없습니다.' };
+
+  // Queue check
+  if (gameState.constructionQueue.length >= gameState.maxConcurrentConstruction) {
+    return { success: false, message: `건설 대기열이 가득 찼습니다 (${gameState.maxConcurrentConstruction}개).` };
+  }
+
+  // Block must be empty
+  if (block.building) {
+    return { success: false, message: '이 블록에는 이미 건물이 있습니다.' };
+  }
+
+  // Zoning conflict check
+  const isConflict = !bType.requiredZoning.includes(block.zoning);
+  let cost = bType.cost;
+  let buildTime = bType.buildTime;
+
+  if (isConflict) {
+    cost = Math.round(cost * bType.conflictPenalty.costMultiplier);
+    buildTime += bType.conflictPenalty.buildTimeAdd;
+  }
+
+  // Green zoning discount for park
+  if (block.zoning === 'green' && bType.specialRules?.greenZoningDiscount) {
+    cost = Math.round(cost * bType.specialRules.greenZoningDiscount);
+  }
+
+  // Budget check
+  if (gameState.finance.balance < cost) {
+    return { success: false, message: `예산이 부족합니다 (필요: ${cost}억, 잔액: ${gameState.finance.balance}억).` };
+  }
+
+  // Start construction
+  block.building = {
+    type: buildingType,
+    level: 1,
+    buildTurnsLeft: buildTime,
+    age: 0
+  };
+
+  gameState.finance.balance -= cost;
+  gameState.finance.expense.construction += cost;
+  gameState.constructionQueue.push(blockId);
+
+  return {
+    success: true,
+    message: `${bType.name} 건설을 시작합니다 (${cost}억, ${buildTime}턴).`,
+    conflict: isConflict
+  };
 }
 
+/**
+ * Progress construction — call each turn
+ * @returns {string[]} IDs of completed blocks
+ */
 export function progressConstruction(gameState) {
-  // TODO: buildTurnsLeft 감소, 완공 처리
+  const completed = [];
+
+  for (const block of gameState.blocks) {
+    if (block.building && block.building.buildTurnsLeft > 0) {
+      block.building.buildTurnsLeft -= 1;
+
+      if (block.building.buildTurnsLeft === 0) {
+        completed.push(block.id);
+        // Apply building effects
+        applyBuildingEffects(gameState, block);
+      }
+    }
+
+    // Age existing buildings
+    if (block.building && block.building.buildTurnsLeft === 0) {
+      block.building.age += 1;
+    }
+  }
+
+  // Remove completed from queue
+  gameState.constructionQueue = gameState.constructionQueue.filter(
+    id => {
+      const b = gameState.blocks.find(bl => bl.id === id);
+      return b && b.building && b.building.buildTurnsLeft > 0;
+    }
+  );
+
+  return completed;
 }
 
+/** Apply one-time building completion effects to the block */
+function applyBuildingEffects(gameState, block) {
+  const bType = getBuilding(block.building.type);
+  if (!bType) return;
+
+  const effects = bType.effects;
+
+  // Population
+  if (effects.population) {
+    block.population += effects.population;
+    gameState.totalPopulation += effects.population;
+  }
+
+  // Businesses
+  if (effects.businesses) {
+    block.businesses += effects.businesses;
+  }
+
+  // Satisfaction
+  if (effects.satisfaction) {
+    for (const [key, delta] of Object.entries(effects.satisfaction)) {
+      if (block.satisfaction[key] !== undefined) {
+        block.satisfaction[key] = clamp(block.satisfaction[key] + delta, 0, 100);
+      }
+    }
+  }
+
+  // Rent pressure
+  if (effects.rentPressure) {
+    block.rentPressure = Math.max(0, block.rentPressure + effects.rentPressure);
+  }
+
+  // Commerce character
+  if (effects.commerceCharacter) {
+    block.commerceCharacter = clamp(block.commerceCharacter + effects.commerceCharacter, 0, 100);
+  }
+}
+
+/**
+ * Demolish building on a block
+ * @returns {{ success: boolean, message: string }}
+ */
 export function demolishBuilding(gameState, blockId) {
-  // TODO
+  const block = gameState.blocks.find(b => b.id === blockId);
+  if (!block || !block.building) {
+    return { success: false, message: '철거할 건물이 없습니다.' };
+  }
+
+  if (block.building.buildTurnsLeft > 0) {
+    return { success: false, message: '건설 중인 건물은 철거할 수 없습니다.' };
+  }
+
+  const bType = getBuilding(block.building.type);
+  let cost = Math.round(bType.cost * bType.demolishCostRatio);
+
+  // Landmark multiplier
+  if (block.isLandmark) {
+    cost *= bType.landmarkDemolishMultiplier;
+  }
+
+  if (gameState.finance.balance < cost) {
+    return { success: false, message: `철거 비용이 부족합니다 (${cost}억).` };
+  }
+
+  gameState.finance.balance -= cost;
+  block.building = null;
+
+  return { success: true, message: `건물을 철거했습니다 (${cost}억).` };
+}
+
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
 }
