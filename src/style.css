@@ -94,6 +94,10 @@ body {
   border-radius: 50%;
   background: #0f3460;
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
 }
 
 #secretary-message {
@@ -390,3 +394,129 @@ body {
 
 .positive { color: #4caf50; }
 .negative { color: #e94560; }
+
+/* ─── Secretary Selection Modal ───────────────── */
+
+#secretary-selection {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.selection-modal {
+  background: #16213e;
+  border: 1px solid #0f3460;
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 600px;
+  width: 90%;
+  text-align: center;
+}
+
+.selection-modal h2 {
+  color: #a0c4ff;
+  margin-bottom: 0.3rem;
+  font-size: 1.3rem;
+}
+
+.selection-subtitle {
+  color: #888;
+  font-size: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.selection-cards {
+  display: flex;
+  gap: 1rem;
+}
+
+.secretary-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 1.2rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  cursor: pointer;
+  color: #e0e0e0;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.secretary-card:hover {
+  border-color: #a0c4ff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.card-avatar {
+  font-size: 2.5rem;
+}
+
+.card-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.card-type {
+  font-size: 0.8rem;
+  padding: 0.15rem 0.5rem;
+  background: #0f3460;
+  border-radius: 10px;
+  color: #a0c4ff;
+}
+
+.card-desc {
+  font-size: 0.78rem;
+  color: #aaa;
+  line-height: 1.4;
+}
+
+.card-pref {
+  font-size: 0.72rem;
+  color: #4caf50;
+}
+
+/* ─── Emotion Bars ────────────────────────────── */
+
+#emotion-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+  width: 60px;
+}
+
+.emotion-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.emotion-icon {
+  font-size: 0.55rem;
+  flex-shrink: 0;
+}
+
+.emotion-track {
+  flex: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.emotion-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s;
+}
+
+.emotion-mood { background: #4caf50; }
+.emotion-trust { background: #2196F3; }
+.emotion-energy { background: #FF9800; }
