@@ -333,3 +333,38 @@ body {
   background: rgba(255, 152, 0, 0.1);
   border-radius: 4px;
 }
+
+/* ─── Finance Dashboard ────────────────────────── */
+
+.finance-summary {
+  font-size: 0.82rem;
+}
+
+.finance-summary h4 {
+  font-size: 0.85rem;
+  color: #a0c4ff;
+  margin-bottom: 0.5rem;
+}
+
+.finance-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.25rem 0;
+}
+
+.finance-row.finance-total {
+  border-top: 1px solid rgba(255,255,255,0.15);
+  margin-top: 0.3rem;
+  padding-top: 0.4rem;
+  font-weight: bold;
+}
+
+.finance-detail {
+  font-size: 0.7rem;
+  color: #666;
+  padding-left: 0.5rem;
+  margin-bottom: 0.2rem;
+}
+
+.positive { color: #4caf50; }
+.negative { color: #e94560; }

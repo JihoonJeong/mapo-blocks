@@ -3,6 +3,7 @@
  */
 
 import { buildings, getBuilding } from '../data/buildings.js';
+import { getFinanceSummaryHTML } from './dashboard.js';
 
 const SAT_LABELS = {
   housing: '주거', economy: '경제', transport: '교통',
@@ -39,7 +40,7 @@ export function showBlockInfo(block, gameState) {
   const menuEl = document.getElementById('build-menu');
 
   if (!block) {
-    infoEl.innerHTML = '<h3>블록 정보</h3><p class="placeholder">블록을 클릭하세요</p>';
+    infoEl.innerHTML = '<h3>마포구 현황</h3>' + getFinanceSummaryHTML(gameState);
     menuEl.classList.add('hidden');
     return;
   }

@@ -106,7 +106,7 @@ function setupEvents() {
 
 // ─── Turn Management ────────────────────────────────────────
 function endTurn() {
-  advanceTurn(gameState);
+  const result = advanceTurn(gameState);
 
   // Refresh selected block info (data may have changed)
   if (selectedBlock) {
@@ -117,13 +117,44 @@ function endTurn() {
 
   updateHUD(gameState);
   renderMap(canvas, gameState);
-  showMessage(`${gameState.year}년 ${gameState.month}월이 되었습니다.`);
+
+  // Build turn summary message
+  const lines = [`${gameState.year}년 ${gameState.month}월이 되었습니다.`];
+
+  if (result.completed.length > 0) {
+    lines.push(...gameState.turnLog.filter(l => l.includes('완공')));
+  }
+
+  const popSign = result.simResult.populationDelta >= 0 ? '+' : '';
+  lines.push(
+    `인구 ${popSign}${result.simResult.populationDelta.toLocaleString()} | ` +
+    `세수 ${result.financeResult.revenue.total}억 | ` +
+    `잔액 ${gameState.finance.balance.toLocaleString()}억`
+  );
+
+  // Warnings
+  const warnings = gameState.turnLog.filter(l => l.includes('⚠') || l.includes('적자'));
+  if (warnings.length > 0) lines.push(...warnings);
+
+  showMessage(lines.join('<br>'));
 
   // Check game end
   if (gameState.phase === 'ended') {
     document.getElementById('btn-end-turn').disabled = true;
-    showMessage('임기가 종료되었습니다! 수고하셨습니다, 구청장님.');
+    showMessage(buildEndGameSummary(gameState));
   }
+}
+
+function buildEndGameSummary(gameState) {
+  const popDelta = gameState.totalPopulation - 357232;
+  const popSign = popDelta >= 0 ? '+' : '';
+  return `
+    <strong>임기가 종료되었습니다!</strong><br>
+    수고하셨습니다, 구청장님.<br><br>
+    최종 만족도: ${gameState.overallSatisfaction} | 지지율: ${gameState.approvalRating}%<br>
+    인구 변화: ${popSign}${popDelta.toLocaleString()} (${gameState.totalPopulation.toLocaleString()}명)<br>
+    최종 잔액: ${gameState.finance.balance.toLocaleString()}억
+  `;
 }
 
 // ─── Secretary Message ──────────────────────────────────────
