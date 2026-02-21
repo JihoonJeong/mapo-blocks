@@ -9,7 +9,7 @@ import { showBlockInfo, onBuild, onDemolish, onUpgrade } from './ui/panel.js';
 import { updateHUD } from './ui/hud.js';
 import { createSecretary, updateEmotion, trackAdviceFollowed } from './ai/secretary.js';
 import { generateBriefing, generateConstructionReaction, generateUpgradeReaction, generateDemolishReaction, generateGreeting } from './ai/briefing.js';
-import { showSecretarySelection, showSecretaryMessage, updateEmotionDisplay } from './ui/secretary.js';
+import { showStartScreen, showSecretarySelection, showSecretaryMessage, updateEmotionDisplay, showScorecard } from './ui/secretary.js';
 
 // ─── Game State ─────────────────────────────────────────────
 const gameState = createGameState();
@@ -22,6 +22,9 @@ async function init() {
   initMap(canvas, gameState);
   updateHUD(gameState);
   renderMap(canvas, gameState);
+
+  // 시작 화면
+  await showStartScreen();
 
   // 비서 선택
   const secretaryId = await showSecretarySelection();
@@ -168,6 +171,8 @@ function endTurn() {
   if (gameState.phase === 'ended') {
     document.getElementById('btn-end-turn').disabled = true;
     showSecretaryMessage(buildEndGameSummary(gameState), gameState.secretary);
+    // 성적표 모달 (약간의 딜레이 후)
+    setTimeout(() => showScorecard(gameState), 1500);
     return;
   }
 
