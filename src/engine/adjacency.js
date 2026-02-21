@@ -52,22 +52,22 @@ export function applyAdjacencyEffects(gameState) {
   // 3단계: 상업 클러스터 보너스
   applyCommercialCluster(gameState, deltas);
 
-  // 4단계: 버퍼 적용 (감쇠 0.1 적용 — 매 턴 조금씩)
+  // 4단계: 버퍼 적용 (감쇠 0.2 적용 — 매 턴 누적)
   for (const block of gameState.blocks) {
     const d = deltas[block.id];
     if (!d) continue;
 
     if (d.businesses) {
-      block.businesses = Math.max(0, block.businesses + Math.round(d.businesses * 0.1));
+      block.businesses = Math.max(0, block.businesses + Math.round(d.businesses * 0.2));
     }
     if (d.rentPressure) {
-      block.rentPressure = Math.max(0, block.rentPressure + d.rentPressure * 0.1);
+      block.rentPressure = Math.max(0, block.rentPressure + d.rentPressure * 0.2);
     }
     if (d.commerceCharacter) {
-      block.commerceCharacter = clamp(block.commerceCharacter + d.commerceCharacter * 0.1, 0, 100);
+      block.commerceCharacter = clamp(block.commerceCharacter + d.commerceCharacter * 0.2, 0, 100);
     }
     if (d.populationBonus) {
-      block.population = Math.max(0, block.population + Math.round(d.populationBonus * block.population * 0.1));
+      block.population = Math.max(0, block.population + Math.round(d.populationBonus * block.population * 0.2));
     }
   }
 }

@@ -11,18 +11,18 @@ import { getBuilding } from '../data/buildings.js';
 // ─── Constants ──────────────────────────────────────────────
 
 // 만족도 자연 감쇠 (매 턴, ai-mapo 밸런스 교훈: 감쇠가 있어야 투자 동기)
-const SAT_DECAY = -0.3;
+const SAT_DECAY = -0.25;
 
 // 인구
-const POP_GROWTH_RATE = 0.001;    // 기본 성장률 계수
+const POP_GROWTH_RATE = 0.003;    // 기본 성장률 계수
 const POP_HOUSING_LOW = 30;       // housing 만족도 이 이하면 이탈 가속
 const POP_HOUSING_HIGH = 70;      // housing 만족도 이 이상이면 유입 가속
-const POP_FLEE_RATE = -0.005;     // 이탈 가속
-const POP_ATTRACT_RATE = 0.003;   // 유입 가속
+const POP_FLEE_RATE = -0.004;     // 이탈 가속
+const POP_ATTRACT_RATE = 0.005;   // 유입 가속
 
 // 경제
-const RENT_NATURAL_INCREASE = 0.0005;  // 매 턴 자연 임대료 상승
-const RENT_HIGH_THRESHOLD = 0.006;     // 소상공인 이탈 시작
+const RENT_NATURAL_INCREASE = 0.0003;  // 매 턴 자연 임대료 상승
+const RENT_HIGH_THRESHOLD = 0.007;     // 소상공인 이탈 시작
 const RENT_CRISIS_THRESHOLD = 0.008;   // 가속 이탈
 const BIZ_FLEE_MILD = -2;             // 사업체 이탈 (경미)
 const BIZ_FLEE_SEVERE = -5;           // 사업체 이탈 (심각)
@@ -161,7 +161,7 @@ function getAdjacencySatisfactionBonus(block, category, gameState) {
   }
 
   // Dampen: adjacency bonus per tick should be small (spread over time)
-  return bonus * 0.1;
+  return bonus * 0.25;
 }
 
 // ─── Utilities ──────────────────────────────────────────────

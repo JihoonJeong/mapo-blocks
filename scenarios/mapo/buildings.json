@@ -37,9 +37,9 @@
     "maintenance": 1.5,
     "requiredZoning": ["commercial", "mixed"],
     "effects": {
-      "businesses": 40,
+      "businesses": 50,
       "jobs": 120,
-      "businessTax": 2,
+      "businessTax": 2.5,
       "satisfaction": { "economy": 3 },
       "rentPressure": 0.002,
       "commerceCharacter": -2
@@ -199,13 +199,13 @@
     "category": "special",
     "cost": 60,
     "buildTime": 5,
-    "maintenance": 3.5,
+    "maintenance": 2.5,
     "requiredZoning": ["commercial", "mixed"],
     "effects": {
       "jobs": 200,
-      "businessTax": 3,
-      "population": 500,
-      "satisfaction": { "economy": 3 },
+      "businessTax": 4,
+      "population": 800,
+      "satisfaction": { "economy": 5 },
       "rentPressure": 0.003
     },
     "adjacencyEffects": {
