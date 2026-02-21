@@ -6,6 +6,7 @@ import { blocks } from '../data/blocks.js';
 import { dongs } from '../data/dongs.js';
 import { progressConstruction } from './construction.js';
 import { simulateTick } from './simulation.js';
+import { applyAdjacencyEffects } from './adjacency.js';
 import { calculateFinance } from './finance.js';
 
 export function createGameState() {
@@ -80,6 +81,9 @@ export function advanceTurn(gameState) {
 
   // 2. 블록별 시뮬레이션 틱 (인구, 경제, 만족도)
   const simResult = simulateTick(gameState);
+
+  // 2.5. 인접 효과 적용 (경제: businesses, rent, commerceCharacter 등)
+  applyAdjacencyEffects(gameState);
 
   // 3. 재정 계산 (세수, 지출, 잔액)
   gameState.finance.expense.construction = 0; // 건설비는 건설 시점에 차감됨, 매 턴 리셋

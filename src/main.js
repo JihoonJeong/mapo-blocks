@@ -3,9 +3,9 @@
  */
 
 import { createGameState, advanceTurn } from './engine/game.js';
-import { startConstruction, demolishBuilding } from './engine/construction.js';
+import { startConstruction, demolishBuilding, upgradeBuilding } from './engine/construction.js';
 import { initMap, renderMap, getBlockAtPixel, setSelectedBlock, setHoveredBlock } from './ui/map.js';
-import { showBlockInfo, onBuild, onDemolish } from './ui/panel.js';
+import { showBlockInfo, onBuild, onDemolish, onUpgrade } from './ui/panel.js';
 import { updateHUD } from './ui/hud.js';
 
 // ─── Game State ─────────────────────────────────────────────
@@ -81,6 +81,20 @@ function setupEvents() {
   // Demolish callback
   onDemolish((blockId) => {
     const result = demolishBuilding(gameState, blockId);
+    showMessage(result.message);
+
+    if (result.success) {
+      const block = gameState.blocks.find(b => b.id === blockId);
+      selectedBlock = block;
+      showBlockInfo(block, gameState);
+      updateHUD(gameState);
+      renderMap(canvas, gameState);
+    }
+  });
+
+  // Upgrade callback
+  onUpgrade((blockId) => {
+    const result = upgradeBuilding(gameState, blockId);
     showMessage(result.message);
 
     if (result.success) {

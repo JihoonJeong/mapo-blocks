@@ -6,6 +6,7 @@
  */
 
 import { getBuilding } from '../data/buildings.js';
+import { getAdjacencyPropertyTaxBonus, getAdjacencyBusinessTaxBonus } from './adjacency.js';
 
 // ─── Constants ──────────────────────────────────────────────
 
@@ -29,22 +30,23 @@ export function calculateFinance(gameState) {
   const totalBusinesses = gameState.blocks.reduce((sum, b) => sum + b.businesses, 0);
   const businessTax = Math.round(totalBusinesses * BIZ_TAX_PER_UNIT * 10) / 10;
 
-  // 재산세: 완공된 건물의 propertyTax 효과 합산
+  // 재산세: 완공된 건물의 propertyTax 효과 합산 + 인접 보너스
   let propertyTax = 0;
+  let buildingBusinessTax = 0;
   for (const block of gameState.blocks) {
     if (block.building && block.building.buildTurnsLeft === 0) {
       const bType = getBuilding(block.building.type);
       if (bType && bType.effects.propertyTax) {
         propertyTax += bType.effects.propertyTax;
       }
-      // 사업세 추가 (businessTax 효과)
       if (bType && bType.effects.businessTax) {
-        propertyTax += bType.effects.businessTax;
-        // Note: businessTax in building effects는 건물 자체의 추가 세수
-        // 위의 사업체 기반 세금과는 별개
+        buildingBusinessTax += bType.effects.businessTax;
       }
     }
   }
+  // 인접 효과에 의한 세금 보너스
+  propertyTax += getAdjacencyPropertyTaxBonus(gameState);
+  buildingBusinessTax += getAdjacencyBusinessTaxBonus(gameState);
   propertyTax = Math.round(propertyTax * 10) / 10;
 
   // 보조금: 기본값 + 인구 비례 보정
@@ -53,7 +55,9 @@ export function calculateFinance(gameState) {
     (BASE_SUBSIDY + (totalPopulation - BASE_POPULATION) * POP_SUBSIDY_RATE) * 10
   ) / 10;
 
-  const totalRevenue = Math.round((businessTax + propertyTax + subsidy) * 10) / 10;
+  // 건물 효과에 의한 추가 사업세를 사업세에 합산
+  const finalBusinessTax = Math.round((businessTax + buildingBusinessTax) * 10) / 10;
+  const totalRevenue = Math.round((finalBusinessTax + propertyTax + subsidy) * 10) / 10;
 
   // ─── Expense ──────────────────────────────────
 
@@ -83,7 +87,7 @@ export function calculateFinance(gameState) {
 
   // Update gameState
   gameState.finance.revenue = {
-    businessTax,
+    businessTax: finalBusinessTax,
     propertyTax,
     subsidy,
     total: totalRevenue

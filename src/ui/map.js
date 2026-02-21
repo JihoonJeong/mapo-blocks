@@ -233,6 +233,15 @@ export function renderMap(canvas, gameState) {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(emoji, px + blockSize / 2, py + blockSize / 2);
+
+      // Level 2 indicator
+      if (block.building.level >= 2 && block.building.buildTurnsLeft === 0) {
+        ctx.fillStyle = '#1565C0';
+        ctx.font = `bold ${Math.max(7, blockSize * 0.15)}px sans-serif`;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Lv2', bx + bw - 2, by + bh - 1);
+      }
     }
 
     // Selection border

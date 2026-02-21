@@ -23,6 +23,7 @@ const BUILDING_NAMES = {
 
 let onBuildCallback = null;
 let onDemolishCallback = null;
+let onUpgradeCallback = null;
 
 /** Register build action callback */
 export function onBuild(callback) {
@@ -32,6 +33,11 @@ export function onBuild(callback) {
 /** Register demolish action callback */
 export function onDemolish(callback) {
   onDemolishCallback = callback;
+}
+
+/** Register upgrade action callback */
+export function onUpgrade(callback) {
+  onUpgradeCallback = callback;
 }
 
 /** Show block info in side panel */
@@ -87,8 +93,9 @@ export function showBlockInfo(block, gameState) {
     const b = block.building;
     const bName = BUILDING_NAMES[b.type] || b.type;
     if (b.buildTurnsLeft > 0) {
+      const label = b._upgrading ? '업그레이드 중' : '건설 중';
       html += `<div class="building-info constructing">`;
-      html += `<h4>🚧 건설 중: ${bName}</h4>`;
+      html += `<h4>🚧 ${label}: ${bName}</h4>`;
       html += `<p>완공까지 ${b.buildTurnsLeft}턴</p>`;
       html += `</div>`;
     } else {
@@ -99,12 +106,29 @@ export function showBlockInfo(block, gameState) {
       if (bData) {
         html += `<p class="maintenance">유지비: ${bData.maintenance}억/턴</p>`;
       }
+      // Upgrade button (max level 2)
+      if (b.level < 2) {
+        const upgradeCost = bData ? Math.round(bData.cost * 0.7) : '?';
+        const canUpgrade = gameState.finance.balance >= upgradeCost
+          && gameState.constructionQueue.length < gameState.maxConcurrentConstruction;
+        html += `<button class="btn-upgrade" data-block="${block.id}" ${canUpgrade ? '' : 'disabled'}>`;
+        html += `⬆ 업그레이드 (${upgradeCost}억)`;
+        html += `</button>`;
+      }
       html += `<button class="btn-demolish" data-block="${block.id}">철거</button>`;
       html += `</div>`;
     }
   }
 
   infoEl.innerHTML = html;
+
+  // Upgrade button event
+  const upgradeBtn = infoEl.querySelector('.btn-upgrade');
+  if (upgradeBtn) {
+    upgradeBtn.addEventListener('click', () => {
+      if (onUpgradeCallback) onUpgradeCallback(block.id);
+    });
+  }
 
   // Demolish button event
   const demolishBtn = infoEl.querySelector('.btn-demolish');

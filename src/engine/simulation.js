@@ -104,12 +104,23 @@ function simulateEconomy(block) {
 
 // ─── Satisfaction ───────────────────────────────────────────
 
+// 용도충돌 추가 감쇠 (매 턴)
+const CONFLICT_EXTRA_DECAY = -0.15;
+
 function simulateSatisfaction(block, gameState) {
   const categories = ['housing', 'economy', 'transport', 'culture', 'education', 'welfare', 'environment'];
+
+  // 용도충돌 블록: 추가 만족도 감쇠
+  const isConflict = block.zoning !== block.currentUse;
 
   for (const cat of categories) {
     // 자연 감쇠
     let delta = SAT_DECAY;
+
+    // 용도충돌 추가 감쇠
+    if (isConflict) {
+      delta += CONFLICT_EXTRA_DECAY;
+    }
 
     // 인접 효과
     delta += getAdjacencySatisfactionBonus(block, cat, gameState);
