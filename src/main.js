@@ -145,6 +145,11 @@ function setupEvents() {
     initMap(canvas, gameState);
     renderMap(canvas, gameState);
   });
+
+  // Map zoom/pan handler
+  canvas.addEventListener('mapchange', () => {
+    renderMap(canvas, gameState);
+  });
 }
 
 // ─── Turn Management ────────────────────────────────────────

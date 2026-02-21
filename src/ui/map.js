@@ -1,15 +1,25 @@
 /**
- * 96블록 맵 렌더링 (Canvas 2D)
+ * 96블록 맵 렌더링 (Canvas 2D + SVG 배경)
  *
- * 좌표계: 모든 내부 좌표는 CSS px 기준 (논리 픽셀).
- * Canvas 해상도는 initMap에서 devicePixelRatio를 반영하고,
- * renderMap에서 ctx.scale(dpr) 한 번만 적용.
+ * Sprint 2: 그리드 → SVG 배경 위 mapPosition 기반 렌더링.
+ * 좌표계: SVG 원본 (1400×1000). Canvas에 fit-to-container 렌더.
+ * 스크롤/줌은 viewTransform으로 관리.
  */
 
-const GRID_COLS = 13;
-const GRID_ROWS = 10;
-const BLOCK_PADDING = 2;
-const DONG_BORDER_WIDTH = 2;
+// SVG map dimensions (matches generate-map-svg.js)
+const MAP_W = 1400;
+const MAP_H = 1000;
+
+const BUILDING_EMOJI = {
+  apartment:      '🏠',
+  commercial:     '🏪',
+  culture_center: '🎭',
+  school:         '🏫',
+  transport_hub:  '🚌',
+  park:           '🌳',
+  health_center:  '🏥',
+  startup_hub:    '🏢'
+};
 
 const ZONING_COLORS = {
   residential: '#FFE0B2',
@@ -27,102 +37,82 @@ const ZONING_COLORS_HOVER = {
   industrial:  '#B0BEC5'
 };
 
-const BUILDING_EMOJI = {
-  apartment:      '🏠',
-  commercial:     '🏪',
-  culture_center: '🎭',
-  school:         '🏫',
-  transport_hub:  '🚌',
-  park:           '🌳',
-  health_center:  '🏥',
-  startup_hub:    '🏢'
-};
+// ─── State ──────────────────────────────────────────────────
 
-// Layout state (CSS px units)
-let blockSize = 0;
-let offsetX = 0;
-let offsetY = 0;
+let bgImage = null;        // SVG background as Image
+let bgLoaded = false;
 let canvasLogicalW = 0;
 let canvasLogicalH = 0;
 
-// Lookup structures
-let gridLookup = null;
-let dongBorders = null;
+// View transform: pan & zoom
+let viewScale = 1;
+let viewX = 0;             // map-space offset
+let viewY = 0;
+
+// Interaction
 let selectedBlockId = null;
 let hoveredBlockId = null;
 
-// ─── Lookup builders ────────────────────────────────────────
+// Block spatial index for hit testing
+let blockLookup = null;    // Map<blockId, block>
 
-function buildLookups(blocks) {
-  gridLookup = new Map();
-  for (const b of blocks) {
-    gridLookup.set(`${b.gridX},${b.gridY}`, b);
-  }
+// ─── Background loading ────────────────────────────────────
+
+function loadBackground() {
+  if (bgImage) return;
+  bgImage = new Image();
+  bgImage.onload = () => { bgLoaded = true; };
+  // Vite: public files served relative to base URL
+  bgImage.src = (import.meta.env.BASE_URL || '/') + 'map/mapo-bg.svg';
 }
 
-function computeDongBorders(blocks) {
-  dongBorders = [];
-  for (const b of blocks) {
-    const { gridX: x, gridY: y, dongId } = b;
+// ─── Coordinate transforms ─────────────────────────────────
 
-    // Right edge
-    const right = gridLookup.get(`${x + 1},${y}`);
-    if (!right || right.dongId !== dongId) {
-      dongBorders.push({ x1: x + 1, y1: y, x2: x + 1, y2: y + 1 });
-    }
-    // Bottom edge
-    const bottom = gridLookup.get(`${x},${y + 1}`);
-    if (!bottom || bottom.dongId !== dongId) {
-      dongBorders.push({ x1: x, y1: y + 1, x2: x + 1, y2: y + 1 });
-    }
-    // Left edge (only if no left neighbor in same dong)
-    const left = gridLookup.get(`${x - 1},${y}`);
-    if (!left || left.dongId !== dongId) {
-      dongBorders.push({ x1: x, y1: y, x2: x, y2: y + 1 });
-    }
-    // Top edge
-    const top = gridLookup.get(`${x},${y - 1}`);
-    if (!top || top.dongId !== dongId) {
-      dongBorders.push({ x1: x, y1: y, x2: x + 1, y2: y });
-    }
-  }
-}
-
-// ─── Layout ─────────────────────────────────────────────────
-
-function calculateLayout() {
-  const maxW = canvasLogicalW / GRID_COLS;
-  const maxH = canvasLogicalH / GRID_ROWS;
-  blockSize = Math.floor(Math.min(maxW, maxH));
-
-  const totalW = blockSize * GRID_COLS;
-  const totalH = blockSize * GRID_ROWS;
-  offsetX = Math.floor((canvasLogicalW - totalW) / 2);
-  offsetY = Math.floor((canvasLogicalH - totalH) / 2);
-}
-
-function gridToPixel(gx, gy) {
+/** Map-space → canvas CSS px */
+function mapToCanvas(mx, my) {
+  const fitScale = Math.min(canvasLogicalW / MAP_W, canvasLogicalH / MAP_H) * viewScale;
+  const cx = (canvasLogicalW - MAP_W * fitScale) / 2;
+  const cy = (canvasLogicalH - MAP_H * fitScale) / 2;
   return {
-    px: offsetX + gx * blockSize,
-    py: offsetY + gy * blockSize
+    x: cx + (mx - viewX) * fitScale,
+    y: cy + (my - viewY) * fitScale,
   };
 }
 
-function pixelToGrid(cssX, cssY) {
-  const gx = Math.floor((cssX - offsetX) / blockSize);
-  const gy = Math.floor((cssY - offsetY) / blockSize);
-  if (gx < 0 || gx >= GRID_COLS || gy < 0 || gy >= GRID_ROWS) return null;
-  return { gx, gy };
+/** Canvas CSS px → map-space */
+function canvasToMap(cssX, cssY) {
+  const fitScale = Math.min(canvasLogicalW / MAP_W, canvasLogicalH / MAP_H) * viewScale;
+  const cx = (canvasLogicalW - MAP_W * fitScale) / 2;
+  const cy = (canvasLogicalH - MAP_H * fitScale) / 2;
+  return {
+    mx: (cssX - cx) / fitScale + viewX,
+    my: (cssY - cy) / fitScale + viewY,
+  };
 }
 
-// ─── Public API ─────────────────────────────────────────────
+// ─── Lookups ───────────────────────────────────────────────
 
-/** Get block at CSS pixel position (relative to canvas element) */
+function buildLookups(blocks) {
+  blockLookup = new Map();
+  for (const b of blocks) {
+    blockLookup.set(b.id, b);
+  }
+}
+
+// ─── Public API ────────────────────────────────────────────
+
 export function getBlockAtPixel(blocks, cssX, cssY) {
-  if (!gridLookup) buildLookups(blocks);
-  const grid = pixelToGrid(cssX, cssY);
-  if (!grid) return null;
-  return gridLookup.get(`${grid.gx},${grid.gy}`) || null;
+  if (!blockLookup) buildLookups(blocks);
+  const { mx, my } = canvasToMap(cssX, cssY);
+
+  for (const block of blocks) {
+    const pos = block.mapPosition;
+    if (!pos) continue;
+    if (mx >= pos.x && mx < pos.x + pos.w && my >= pos.y && my < pos.y + pos.h) {
+      return block;
+    }
+  }
+  return null;
 }
 
 export function setSelectedBlock(blockId) {
@@ -135,6 +125,8 @@ export function setHoveredBlock(blockId) {
 
 /** Initialize / resize canvas */
 export function initMap(canvas, gameState) {
+  loadBackground();
+
   const rect = canvas.parentElement.getBoundingClientRect();
   const dpr = devicePixelRatio || 1;
 
@@ -147,8 +139,17 @@ export function initMap(canvas, gameState) {
   canvas.style.height = canvasLogicalH + 'px';
 
   buildLookups(gameState.blocks);
-  computeDongBorders(gameState.blocks);
-  calculateLayout();
+
+  // Fit map to canvas
+  viewScale = 1;
+  viewX = 0;
+  viewY = 0;
+
+  // Setup scroll/zoom handlers (only once)
+  if (!canvas._mapEvents) {
+    setupMapInteraction(canvas);
+    canvas._mapEvents = true;
+  }
 }
 
 /** Render the entire map */
@@ -157,60 +158,79 @@ export function renderMap(canvas, gameState) {
   const dpr = devicePixelRatio || 1;
 
   ctx.save();
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); // Reset + scale for HiDPI
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  // Background
-  ctx.fillStyle = '#1a1a2e';
+  // Clear
+  ctx.fillStyle = '#F5F0E8';
   ctx.fillRect(0, 0, canvasLogicalW, canvasLogicalH);
 
-  const pad = BLOCK_PADDING;
+  // Compute fit transform
+  const fitScale = Math.min(canvasLogicalW / MAP_W, canvasLogicalH / MAP_H) * viewScale;
+  const cx = (canvasLogicalW - MAP_W * fitScale) / 2;
+  const cy = (canvasLogicalH - MAP_H * fitScale) / 2;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(fitScale, fitScale);
+  ctx.translate(-viewX, -viewY);
+
+  // ─── Background SVG ─────────────────────────────
+  if (bgLoaded && bgImage) {
+    ctx.drawImage(bgImage, 0, 0, MAP_W, MAP_H);
+  }
 
   // ─── Draw blocks ────────────────────────────────
   for (const block of gameState.blocks) {
-    const { px, py } = gridToPixel(block.gridX, block.gridY);
+    const pos = block.mapPosition;
+    if (!pos) continue;
+
     const isSelected = block.id === selectedBlockId;
     const isHovered = block.id === hoveredBlockId && !isSelected;
     const isConflict = block.zoning !== block.currentUse;
 
-    const bx = px + pad;
-    const by = py + pad;
-    const bw = blockSize - pad * 2;
-    const bh = blockSize - pad * 2;
+    const bx = pos.x;
+    const by = pos.y;
+    const bw = pos.w;
+    const bh = pos.h;
 
     // Block background
     ctx.fillStyle = isHovered
       ? (ZONING_COLORS_HOVER[block.zoning] || '#666')
       : (ZONING_COLORS[block.zoning] || '#555');
-    ctx.fillRect(bx, by, bw, bh);
+
+    // Rounded rect
+    roundRect(ctx, bx, by, bw, bh, 3);
+    ctx.fill();
 
     // Construction overlay
     if (block.building && block.building.buildTurnsLeft > 0) {
       ctx.fillStyle = 'rgba(255, 193, 7, 0.25)';
-      ctx.fillRect(bx, by, bw, bh);
+      roundRect(ctx, bx, by, bw, bh, 3);
+      ctx.fill();
 
       // Progress bar
       const bType = block.building;
-      const total = bType.buildTurnsLeft + bType.age; // rough total
+      const total = bType.buildTurnsLeft + bType.age;
       const progress = bType.age / Math.max(1, total);
       ctx.fillStyle = 'rgba(255, 193, 7, 0.6)';
-      ctx.fillRect(bx, by + bh - 3, bw * progress, 3);
+      ctx.fillRect(bx + 2, by + bh - 4, (bw - 4) * progress, 3);
     }
 
     // Empty block dot
     if (!block.building) {
-      ctx.fillStyle = 'rgba(0,0,0,0.2)';
+      ctx.fillStyle = 'rgba(0,0,0,0.15)';
       ctx.beginPath();
-      ctx.arc(px + blockSize / 2, py + blockSize / 2, 2.5, 0, Math.PI * 2);
+      ctx.arc(bx + bw / 2, by + bh / 2, 2, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Zoning conflict corner triangle
+    // Zoning conflict marker
     if (isConflict) {
       ctx.fillStyle = '#FF5722';
       ctx.beginPath();
-      ctx.moveTo(bx + bw - 8, by);
+      ctx.moveTo(bx + bw - 7, by);
       ctx.lineTo(bx + bw, by);
-      ctx.lineTo(bx + bw, by + 8);
+      ctx.lineTo(bx + bw, by + 7);
       ctx.closePath();
       ctx.fill();
     }
@@ -218,82 +238,127 @@ export function renderMap(canvas, gameState) {
     // Landmark star
     if (block.isLandmark) {
       ctx.fillStyle = '#FFD700';
-      ctx.font = `${Math.max(8, blockSize * 0.18)}px sans-serif`;
+      ctx.font = '8px sans-serif';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
-      ctx.fillText('★', bx + 2, by + 1);
+      ctx.fillText('★', bx + 1, by + 1);
     }
 
-    // Building emoji (center)
+    // Building emoji
     if (block.building) {
       const emoji = block.building.buildTurnsLeft > 0
         ? '🚧'
         : (BUILDING_EMOJI[block.building.type] || '?');
-      ctx.font = `${Math.max(12, blockSize * 0.38)}px sans-serif`;
+      ctx.font = `${Math.max(12, bw * 0.45)}px sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(emoji, px + blockSize / 2, py + blockSize / 2);
+      ctx.fillText(emoji, bx + bw / 2, by + bh / 2);
 
       // Level 2 indicator
       if (block.building.level >= 2 && block.building.buildTurnsLeft === 0) {
         ctx.fillStyle = '#1565C0';
-        ctx.font = `bold ${Math.max(7, blockSize * 0.15)}px sans-serif`;
+        ctx.font = 'bold 7px sans-serif';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('Lv2', bx + bw - 2, by + bh - 1);
+        ctx.fillText('Lv2', bx + bw - 1, by + bh - 1);
       }
     }
 
     // Selection border
     if (isSelected) {
       ctx.strokeStyle = '#00E5FF';
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(bx, by, bw, bh);
+      ctx.lineWidth = 2;
+      roundRect(ctx, bx, by, bw, bh, 3);
+      ctx.stroke();
     }
   }
 
-  // ─── Dong borders ───────────────────────────────
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-  ctx.lineWidth = DONG_BORDER_WIDTH;
-  ctx.beginPath();
-  for (const seg of dongBorders) {
-    ctx.moveTo(offsetX + seg.x1 * blockSize, offsetY + seg.y1 * blockSize);
-    ctx.lineTo(offsetX + seg.x2 * blockSize, offsetY + seg.y2 * blockSize);
-  }
-  ctx.stroke();
-
-  // ─── Dong labels ────────────────────────────────
-  drawDongLabels(ctx, gameState);
-
-  ctx.restore();
+  ctx.restore(); // undo map transform
+  ctx.restore(); // undo dpr transform
 }
 
-function drawDongLabels(ctx, gameState) {
-  const dongGroups = {};
-  for (const b of gameState.blocks) {
-    if (!dongGroups[b.dongId]) dongGroups[b.dongId] = [];
-    dongGroups[b.dongId].push(b);
-  }
+// ─── Interaction (scroll/zoom) ─────────────────────────────
 
-  const fontSize = Math.max(8, blockSize * 0.17);
-  ctx.font = `bold ${fontSize}px sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+function setupMapInteraction(canvas) {
+  // Zoom with mouse wheel
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? 0.9 : 1.1;
+    const newScale = Math.max(0.5, Math.min(3, viewScale * delta));
 
-  for (const [dongId, dBlocks] of Object.entries(dongGroups)) {
-    let sumX = 0, sumY = 0;
-    for (const b of dBlocks) { sumX += b.gridX; sumY += b.gridY; }
-    const cx = offsetX + (sumX / dBlocks.length + 0.5) * blockSize;
-    const cy = offsetY + (sumY / dBlocks.length + 0.5) * blockSize;
+    // Zoom toward mouse position
+    const { mx, my } = canvasToMap(e.offsetX, e.offsetY);
+    viewScale = newScale;
+    // Adjust viewX/viewY to keep mouse point stable
+    const after = canvasToMap(e.offsetX, e.offsetY);
+    viewX += mx - after.mx;
+    viewY += my - after.my;
 
-    const dongInfo = gameState.dongs.find(d => d.id === dongId);
-    const label = dongInfo ? dongInfo.name : dongId;
+    // Re-render (caller should call renderMap, but we trigger via event)
+    canvas.dispatchEvent(new CustomEvent('mapchange'));
+  }, { passive: false });
 
-    // Shadow for readability
-    ctx.shadowColor = 'rgba(255,255,255,0.6)';
-    ctx.shadowBlur = 2;
-    ctx.fillText(label, cx, cy + blockSize * 0.32);
-    ctx.shadowBlur = 0;
-  }
+  // Pan with middle-click drag or touch
+  let isPanning = false;
+  let panStartX = 0, panStartY = 0;
+  let panStartViewX = 0, panStartViewY = 0;
+
+  canvas.addEventListener('mousedown', (e) => {
+    if (e.button === 1 || (e.button === 0 && e.shiftKey)) {
+      isPanning = true;
+      panStartX = e.clientX;
+      panStartY = e.clientY;
+      panStartViewX = viewX;
+      panStartViewY = viewY;
+      e.preventDefault();
+    }
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isPanning) return;
+    const fitScale = Math.min(canvasLogicalW / MAP_W, canvasLogicalH / MAP_H) * viewScale;
+    viewX = panStartViewX - (e.clientX - panStartX) / fitScale;
+    viewY = panStartViewY - (e.clientY - panStartY) / fitScale;
+    canvas.dispatchEvent(new CustomEvent('mapchange'));
+  });
+
+  window.addEventListener('mouseup', () => { isPanning = false; });
+
+  // Touch pan support
+  let touchStartX = 0, touchStartY = 0;
+  let touchStartViewX = 0, touchStartViewY = 0;
+
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchStartViewX = viewX;
+      touchStartViewY = viewY;
+    }
+  }, { passive: true });
+
+  canvas.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 1) {
+      const fitScale = Math.min(canvasLogicalW / MAP_W, canvasLogicalH / MAP_H) * viewScale;
+      viewX = touchStartViewX - (e.touches[0].clientX - touchStartX) / fitScale;
+      viewY = touchStartViewY - (e.touches[0].clientY - touchStartY) / fitScale;
+      canvas.dispatchEvent(new CustomEvent('mapchange'));
+    }
+  }, { passive: true });
+}
+
+// ─── Helpers ───────────────────────────────────────────────
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
 }

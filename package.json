@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "transform": "node scripts/transform-data.js",
     "generate-map": "node scripts/generate-map-svg.js",
+    "assign-blocks": "node scripts/assign-block-positions.js",
     "deploy": "vite build && npx gh-pages -d dist"
   },
   "devDependencies": {
