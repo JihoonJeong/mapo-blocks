@@ -1,0 +1,223 @@
+[
+  {
+    "type": "apartment",
+    "name": "아파트",
+    "emoji": "🏠",
+    "category": "residential",
+    "cost": 50,
+    "buildTime": 4,
+    "maintenance": 2,
+    "requiredZoning": ["residential", "mixed"],
+    "effects": {
+      "population": 1200,
+      "propertyTax": 1.5,
+      "satisfaction": { "housing": 3, "transport": -1 }
+    },
+    "adjacencyEffects": {
+      "park": { "satisfaction": { "housing": 2 }, "propertyTax": 0.3 },
+      "school": { "propertyTax": 0.2 },
+      "health_center": { "satisfaction": { "housing": 2 } },
+      "commercial": { "satisfaction": { "housing": -1 } }
+    },
+    "conflictPenalty": {
+      "costMultiplier": 1.5,
+      "buildTimeAdd": 1,
+      "satisfactionPenalty": -2
+    },
+    "demolishCostRatio": 0.3,
+    "landmarkDemolishMultiplier": 3
+  },
+  {
+    "type": "commercial",
+    "name": "상가",
+    "emoji": "🏪",
+    "category": "commercial",
+    "cost": 35,
+    "buildTime": 3,
+    "maintenance": 1.5,
+    "requiredZoning": ["commercial", "mixed"],
+    "effects": {
+      "businesses": 40,
+      "jobs": 120,
+      "businessTax": 2,
+      "satisfaction": { "economy": 3 },
+      "rentPressure": 0.002,
+      "commerceCharacter": -2
+    },
+    "adjacencyEffects": {
+      "commercial": { "businesses": 0.2 },
+      "transport_hub": { "businesses": 0.2 },
+      "culture_center": { "businessTax": 0.3 }
+    },
+    "conflictPenalty": {
+      "costMultiplier": 1.5,
+      "buildTimeAdd": 1,
+      "satisfactionPenalty": -2
+    },
+    "demolishCostRatio": 0.3,
+    "landmarkDemolishMultiplier": 3
+  },
+  {
+    "type": "culture_center",
+    "name": "문화센터",
+    "emoji": "🎭",
+    "category": "culture",
+    "cost": 40,
+    "buildTime": 4,
+    "maintenance": 3,
+    "requiredZoning": ["commercial", "mixed", "residential"],
+    "effects": {
+      "satisfaction": { "culture": 4 },
+      "commerceCharacter": 3,
+      "tourism": 5
+    },
+    "adjacencyEffects": {
+      "commercial": { "businessTax": 0.3 },
+      "apartment": { "propertyTax": 0.15 }
+    },
+    "conflictPenalty": {
+      "costMultiplier": 1.5,
+      "buildTimeAdd": 1,
+      "satisfactionPenalty": -2
+    },
+    "demolishCostRatio": 0.3,
+    "landmarkDemolishMultiplier": 3
+  },
+  {
+    "type": "school",
+    "name": "학교",
+    "emoji": "🏫",
+    "category": "education",
+    "cost": 45,
+    "buildTime": 5,
+    "maintenance": 2.5,
+    "requiredZoning": ["residential", "mixed"],
+    "effects": {
+      "population": 400,
+      "satisfaction": { "education": 5 }
+    },
+    "adjacencyEffects": {
+      "apartment": { "propertyTax": 0.2 },
+      "park": { "satisfaction": { "education": 1 } },
+      "health_center": { "populationFamilyBonus": 0.1 }
+    },
+    "conflictPenalty": {
+      "costMultiplier": 1.5,
+      "buildTimeAdd": 1,
+      "satisfactionPenalty": -2
+    },
+    "demolishCostRatio": 0.3,
+    "landmarkDemolishMultiplier": 3
+  },
+  {
+    "type": "transport_hub",
+    "name": "교통허브",
+    "emoji": "🚌",
+    "category": "transport",
+    "cost": 30,
+    "buildTime": 3,
+    "maintenance": 2,
+    "requiredZoning": ["residential", "commercial", "green", "mixed", "industrial"],
+    "effects": {
+      "satisfaction": { "transport": 4 }
+    },
+    "adjacencyEffects": {
+      "_all": { "allEffectsMultiplier": 1.1 },
+      "commercial": { "businesses": 0.2 },
+      "apartment": { "satisfaction": { "housing": -1 } }
+    },
+    "specialRules": {
+      "radius": 2,
+      "radiusEffect": { "allEffectsMultiplier": 1.1 }
+    },
+    "conflictPenalty": {
+      "costMultiplier": 1.5,
+      "buildTimeAdd": 1,
+      "satisfactionPenalty": -2
+    },
+    "demolishCostRatio": 0.3,
+    "landmarkDemolishMultiplier": 3
+  },
+  {
+    "type": "park",
+    "name": "공원",
+    "emoji": "🌳",
+    "category": "environment",
+    "cost": 20,
+    "buildTime": 2,
+    "maintenance": 1,
+    "requiredZoning": ["residential", "commercial", "green", "mixed", "industrial"],
+    "effects": {
+      "satisfaction": { "environment": 4 },
+      "rentPressure": -0.001
+    },
+    "adjacencyEffects": {
+      "apartment": { "satisfaction": { "housing": 2 }, "propertyTax": 0.2 },
+      "commercial": { "rentPressure": -0.001 },
+      "school": { "satisfaction": { "education": 1 } }
+    },
+    "specialRules": {
+      "greenZoningDiscount": 0.7
+    },
+    "conflictPenalty": {
+      "costMultiplier": 1.5,
+      "buildTimeAdd": 1,
+      "satisfactionPenalty": -2
+    },
+    "demolishCostRatio": 0.3,
+    "landmarkDemolishMultiplier": 3
+  },
+  {
+    "type": "health_center",
+    "name": "보건소",
+    "emoji": "🏥",
+    "category": "welfare",
+    "cost": 35,
+    "buildTime": 3,
+    "maintenance": 2.5,
+    "requiredZoning": ["residential", "mixed"],
+    "effects": {
+      "satisfaction": { "welfare": 5 },
+      "seniorRetention": 0.1
+    },
+    "adjacencyEffects": {
+      "apartment": { "satisfaction": { "housing": 2 } },
+      "school": { "populationFamilyBonus": 0.1 }
+    },
+    "conflictPenalty": {
+      "costMultiplier": 1.5,
+      "buildTimeAdd": 1,
+      "satisfactionPenalty": -2
+    },
+    "demolishCostRatio": 0.3,
+    "landmarkDemolishMultiplier": 3
+  },
+  {
+    "type": "startup_hub",
+    "name": "스타트업허브",
+    "emoji": "🏢",
+    "category": "special",
+    "cost": 60,
+    "buildTime": 5,
+    "maintenance": 3.5,
+    "requiredZoning": ["commercial", "mixed"],
+    "effects": {
+      "jobs": 200,
+      "businessTax": 3,
+      "population": 500,
+      "satisfaction": { "economy": 3 },
+      "rentPressure": 0.003
+    },
+    "adjacencyEffects": {
+      "commercial": { "businessTax": 0.5, "commerceCharacter": -3 },
+      "transport_hub": { "allEffectsMultiplier": 1.2 }
+    },
+    "conflictPenalty": {
+      "costMultiplier": 1.5,
+      "buildTimeAdd": 1,
+      "satisfactionPenalty": -2
+    },
+    "demolishCostRatio": 0.3,
+    "landmarkDemolishMultiplier": 3
+  }
+]

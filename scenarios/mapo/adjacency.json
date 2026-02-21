@@ -1,0 +1,510 @@
+{
+  "meta": {
+    "description": "Block-level adjacency (4-directional grid)",
+    "totalBlocks": 96
+  },
+  "adjacency": {
+    "gongdeok_B1": [
+      "seogyo_B5",
+      "gongdeok_B5",
+      "yeomni_B3",
+      "gongdeok_B2"
+    ],
+    "gongdeok_B2": [
+      "seogyo_B6",
+      "gongdeok_B6",
+      "gongdeok_B1",
+      "gongdeok_B3"
+    ],
+    "gongdeok_B3": [
+      "seogyo_B7",
+      "gongdeok_B7",
+      "gongdeok_B2",
+      "gongdeok_B4"
+    ],
+    "gongdeok_B4": [
+      "gongdeok_B3"
+    ],
+    "gongdeok_B5": [
+      "gongdeok_B1",
+      "gongdeok_B6"
+    ],
+    "gongdeok_B6": [
+      "gongdeok_B2",
+      "gongdeok_B5",
+      "gongdeok_B7"
+    ],
+    "gongdeok_B7": [
+      "gongdeok_B3",
+      "gongdeok_B6"
+    ],
+    "ahyeon_B1": [
+      "daeheung_B4",
+      "ahyeon_B4",
+      "seogyo_B4",
+      "ahyeon_B2"
+    ],
+    "ahyeon_B2": [
+      "daeheung_B5",
+      "ahyeon_B5",
+      "ahyeon_B1",
+      "ahyeon_B3"
+    ],
+    "ahyeon_B3": [
+      "ahyeon_B6",
+      "ahyeon_B2"
+    ],
+    "ahyeon_B4": [
+      "ahyeon_B1",
+      "ahyeon_B5"
+    ],
+    "ahyeon_B5": [
+      "ahyeon_B2",
+      "ahyeon_B4",
+      "ahyeon_B6"
+    ],
+    "ahyeon_B6": [
+      "ahyeon_B3",
+      "ahyeon_B5"
+    ],
+    "dohwa_B1": [
+      "yeomni_B4",
+      "dohwa_B4",
+      "yonggang_B3",
+      "dohwa_B2"
+    ],
+    "dohwa_B2": [
+      "yeomni_B5",
+      "dohwa_B5",
+      "dohwa_B1",
+      "dohwa_B3"
+    ],
+    "dohwa_B3": [
+      "dohwa_B2"
+    ],
+    "dohwa_B4": [
+      "dohwa_B1",
+      "yonggang_B6",
+      "dohwa_B5"
+    ],
+    "dohwa_B5": [
+      "dohwa_B2",
+      "dohwa_B4"
+    ],
+    "yonggang_B1": [
+      "sinsu_B4",
+      "yonggang_B4",
+      "yonggang_B2"
+    ],
+    "yonggang_B2": [
+      "sinsu_B5",
+      "yonggang_B5",
+      "yonggang_B1",
+      "yonggang_B3"
+    ],
+    "yonggang_B3": [
+      "yonggang_B6",
+      "yonggang_B2",
+      "dohwa_B1"
+    ],
+    "yonggang_B4": [
+      "yonggang_B1",
+      "yonggang_B5"
+    ],
+    "yonggang_B5": [
+      "yonggang_B2",
+      "yonggang_B4",
+      "yonggang_B6"
+    ],
+    "yonggang_B6": [
+      "yonggang_B3",
+      "yonggang_B5",
+      "dohwa_B4"
+    ],
+    "daeheung_B1": [
+      "daeheung_B4",
+      "seogang_B4",
+      "daeheung_B2"
+    ],
+    "daeheung_B2": [
+      "daeheung_B5",
+      "daeheung_B1",
+      "daeheung_B3"
+    ],
+    "daeheung_B3": [
+      "daeheung_B2"
+    ],
+    "daeheung_B4": [
+      "daeheung_B1",
+      "ahyeon_B1",
+      "daeheung_B5"
+    ],
+    "daeheung_B5": [
+      "daeheung_B2",
+      "ahyeon_B2",
+      "daeheung_B4"
+    ],
+    "yeomni_B1": [
+      "hapjeong_B4",
+      "yeomni_B4",
+      "sinsu_B3",
+      "yeomni_B2"
+    ],
+    "yeomni_B2": [
+      "hapjeong_B5",
+      "yeomni_B5",
+      "yeomni_B1",
+      "yeomni_B3"
+    ],
+    "yeomni_B3": [
+      "hapjeong_B6",
+      "yeomni_B2",
+      "gongdeok_B1"
+    ],
+    "yeomni_B4": [
+      "yeomni_B1",
+      "dohwa_B1",
+      "yeomni_B5"
+    ],
+    "yeomni_B5": [
+      "yeomni_B2",
+      "dohwa_B2",
+      "yeomni_B4"
+    ],
+    "sinsu_B1": [
+      "mangwon1_B4",
+      "sinsu_B4",
+      "sinsu_B2"
+    ],
+    "sinsu_B2": [
+      "mangwon1_B5",
+      "sinsu_B5",
+      "sinsu_B1",
+      "sinsu_B3"
+    ],
+    "sinsu_B3": [
+      "mangwon1_B6",
+      "sinsu_B2",
+      "yeomni_B1"
+    ],
+    "sinsu_B4": [
+      "sinsu_B1",
+      "yonggang_B1",
+      "sinsu_B5"
+    ],
+    "sinsu_B5": [
+      "sinsu_B2",
+      "yonggang_B2",
+      "sinsu_B4"
+    ],
+    "seogang_B1": [
+      "seongsan1_B6",
+      "seogang_B5",
+      "yeonnam_B3",
+      "seogang_B2"
+    ],
+    "seogang_B2": [
+      "seongsan2_B5",
+      "seogang_B6",
+      "seogang_B1",
+      "seogang_B3"
+    ],
+    "seogang_B3": [
+      "seongsan2_B6",
+      "seogang_B7",
+      "seogang_B2",
+      "seogang_B4"
+    ],
+    "seogang_B4": [
+      "seongsan2_B7",
+      "seogang_B3",
+      "daeheung_B1"
+    ],
+    "seogang_B5": [
+      "seogang_B1",
+      "seogyo_B1",
+      "yeonnam_B6",
+      "seogang_B6"
+    ],
+    "seogang_B6": [
+      "seogang_B2",
+      "seogyo_B2",
+      "seogang_B5",
+      "seogang_B7"
+    ],
+    "seogang_B7": [
+      "seogang_B3",
+      "seogyo_B3",
+      "seogang_B6"
+    ],
+    "seogyo_B1": [
+      "seogang_B5",
+      "seogyo_B5",
+      "hapjeong_B3",
+      "seogyo_B2"
+    ],
+    "seogyo_B2": [
+      "seogang_B6",
+      "seogyo_B6",
+      "seogyo_B1",
+      "seogyo_B3"
+    ],
+    "seogyo_B3": [
+      "seogang_B7",
+      "seogyo_B7",
+      "seogyo_B2",
+      "seogyo_B4"
+    ],
+    "seogyo_B4": [
+      "seogyo_B3",
+      "ahyeon_B1"
+    ],
+    "seogyo_B5": [
+      "seogyo_B1",
+      "gongdeok_B1",
+      "hapjeong_B6",
+      "seogyo_B6"
+    ],
+    "seogyo_B6": [
+      "seogyo_B2",
+      "gongdeok_B2",
+      "seogyo_B5",
+      "seogyo_B7"
+    ],
+    "seogyo_B7": [
+      "seogyo_B3",
+      "gongdeok_B3",
+      "seogyo_B6"
+    ],
+    "hapjeong_B1": [
+      "yeonnam_B4",
+      "hapjeong_B4",
+      "mangwon1_B3",
+      "hapjeong_B2"
+    ],
+    "hapjeong_B2": [
+      "yeonnam_B5",
+      "hapjeong_B5",
+      "hapjeong_B1",
+      "hapjeong_B3"
+    ],
+    "hapjeong_B3": [
+      "yeonnam_B6",
+      "hapjeong_B6",
+      "hapjeong_B2",
+      "seogyo_B1"
+    ],
+    "hapjeong_B4": [
+      "hapjeong_B1",
+      "yeomni_B1",
+      "mangwon1_B6",
+      "hapjeong_B5"
+    ],
+    "hapjeong_B5": [
+      "hapjeong_B2",
+      "yeomni_B2",
+      "hapjeong_B4",
+      "hapjeong_B6"
+    ],
+    "hapjeong_B6": [
+      "hapjeong_B3",
+      "yeomni_B3",
+      "hapjeong_B5",
+      "seogyo_B5"
+    ],
+    "mangwon1_B1": [
+      "mangwon2_B4",
+      "mangwon1_B4",
+      "mangwon1_B2"
+    ],
+    "mangwon1_B2": [
+      "mangwon2_B5",
+      "mangwon1_B5",
+      "mangwon1_B1",
+      "mangwon1_B3"
+    ],
+    "mangwon1_B3": [
+      "mangwon1_B6",
+      "mangwon1_B2",
+      "hapjeong_B1"
+    ],
+    "mangwon1_B4": [
+      "mangwon1_B1",
+      "sinsu_B1",
+      "mangwon1_B5"
+    ],
+    "mangwon1_B5": [
+      "mangwon1_B2",
+      "sinsu_B2",
+      "mangwon1_B4",
+      "mangwon1_B6"
+    ],
+    "mangwon1_B6": [
+      "mangwon1_B3",
+      "sinsu_B3",
+      "mangwon1_B5",
+      "hapjeong_B4"
+    ],
+    "mangwon2_B1": [
+      "sangam_B5",
+      "mangwon2_B4",
+      "mangwon2_B2"
+    ],
+    "mangwon2_B2": [
+      "sangam_B6",
+      "mangwon2_B5",
+      "mangwon2_B1",
+      "mangwon2_B3"
+    ],
+    "mangwon2_B3": [
+      "sangam_B7",
+      "mangwon2_B2",
+      "yeonnam_B1"
+    ],
+    "mangwon2_B4": [
+      "mangwon2_B1",
+      "mangwon1_B1",
+      "mangwon2_B5"
+    ],
+    "mangwon2_B5": [
+      "mangwon2_B2",
+      "mangwon1_B2",
+      "mangwon2_B4"
+    ],
+    "yeonnam_B1": [
+      "yeonnam_B4",
+      "mangwon2_B3",
+      "yeonnam_B2"
+    ],
+    "yeonnam_B2": [
+      "seongsan1_B4",
+      "yeonnam_B5",
+      "yeonnam_B1",
+      "yeonnam_B3"
+    ],
+    "yeonnam_B3": [
+      "seongsan1_B5",
+      "yeonnam_B6",
+      "yeonnam_B2",
+      "seogang_B1"
+    ],
+    "yeonnam_B4": [
+      "yeonnam_B1",
+      "hapjeong_B1",
+      "yeonnam_B5"
+    ],
+    "yeonnam_B5": [
+      "yeonnam_B2",
+      "hapjeong_B2",
+      "yeonnam_B4",
+      "yeonnam_B6"
+    ],
+    "yeonnam_B6": [
+      "yeonnam_B3",
+      "hapjeong_B3",
+      "yeonnam_B5",
+      "seogang_B5"
+    ],
+    "seongsan1_B1": [
+      "seongsan1_B4",
+      "sangam_B4",
+      "seongsan1_B2"
+    ],
+    "seongsan1_B2": [
+      "seongsan1_B5",
+      "seongsan1_B1",
+      "seongsan1_B3"
+    ],
+    "seongsan1_B3": [
+      "seongsan1_B6",
+      "seongsan1_B2",
+      "seongsan2_B1"
+    ],
+    "seongsan1_B4": [
+      "seongsan1_B1",
+      "yeonnam_B2",
+      "seongsan1_B5"
+    ],
+    "seongsan1_B5": [
+      "seongsan1_B2",
+      "yeonnam_B3",
+      "seongsan1_B4",
+      "seongsan1_B6"
+    ],
+    "seongsan1_B6": [
+      "seongsan1_B3",
+      "seogang_B1",
+      "seongsan1_B5",
+      "seongsan2_B5"
+    ],
+    "seongsan2_B1": [
+      "seongsan2_B5",
+      "seongsan1_B3",
+      "seongsan2_B2"
+    ],
+    "seongsan2_B2": [
+      "seongsan2_B6",
+      "seongsan2_B1",
+      "seongsan2_B3"
+    ],
+    "seongsan2_B3": [
+      "seongsan2_B7",
+      "seongsan2_B2",
+      "seongsan2_B4"
+    ],
+    "seongsan2_B4": [
+      "seongsan2_B3"
+    ],
+    "seongsan2_B5": [
+      "seongsan2_B1",
+      "seogang_B2",
+      "seongsan1_B6",
+      "seongsan2_B6"
+    ],
+    "seongsan2_B6": [
+      "seongsan2_B2",
+      "seogang_B3",
+      "seongsan2_B5",
+      "seongsan2_B7"
+    ],
+    "seongsan2_B7": [
+      "seongsan2_B3",
+      "seogang_B4",
+      "seongsan2_B6"
+    ],
+    "sangam_B1": [
+      "sangam_B5",
+      "sangam_B2"
+    ],
+    "sangam_B2": [
+      "sangam_B6",
+      "sangam_B1",
+      "sangam_B3"
+    ],
+    "sangam_B3": [
+      "sangam_B7",
+      "sangam_B2",
+      "sangam_B4"
+    ],
+    "sangam_B4": [
+      "sangam_B3",
+      "seongsan1_B1"
+    ],
+    "sangam_B5": [
+      "sangam_B1",
+      "mangwon2_B1",
+      "sangam_B6"
+    ],
+    "sangam_B6": [
+      "sangam_B2",
+      "mangwon2_B2",
+      "sangam_B5",
+      "sangam_B7"
+    ],
+    "sangam_B7": [
+      "sangam_B3",
+      "mangwon2_B3",
+      "sangam_B6"
+    ]
+  }
+}
